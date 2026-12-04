@@ -1,30 +1,30 @@
 definitions:
   terraform_docker: &terraform_docker
-    docker#v5.14.0: &terraform_docker_config
+    docker#v5.15.0: &terraform_docker_config
       image: "hashicorp/terraform:1.13"
       workdir: "/workdir"
       entrypoint: "/bin/sh"
       chown: true
   tflint: &tflint
-    docker#v5.14.0:
+    docker#v5.15.0:
       image: "ghcr.io/terraform-linters/tflint:v0.59.1"
       workdir: "/workdir"
       entrypoint: "/bin/sh"
       chown: true
   tfsec: &tfsec
-    docker#v5.14.0:
+    docker#v5.15.0:
       image: "aquasec/tfsec:v1.28"
       workdir: "/workdir"
       entrypoint: "/bin/sh"
       chown: true
   packer: &packer
-    docker#v5.14.0:
+    docker#v5.15.0:
       image: "hashicorp/packer:1.11"
       workdir: "/workdir"
       entrypoint: "/bin/sh"
       chown: true
   markdownlint: &markdownlint
-    docker#v5.14.0:
+    docker#v5.15.0:
       image: "davidanson/markdownlint-cli2:v0.18.1"
       workdir: "/workdir"
       command: [".", "--config", ".markdownlint.json"]
@@ -72,7 +72,7 @@ steps:
           - ".buildkite/scripts/test_terraform"
         command: apk add --no-cache jq && .buildkite/scripts/test_terraform
         plugins:
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               <<: *terraform_docker_config
               shell: ["-ec"]
 
@@ -128,7 +128,7 @@ steps:
           - ".buildkite/pipeline.yml"
         command: .buildkite/scripts/docs-check.sh
         plugins:
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               image: "quay.io/terraform-docs/terraform-docs:0.24.0-amd64"
               workdir: "/workdir"
               entrypoint: "/bin/sh"
