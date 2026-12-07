@@ -1,6 +1,9 @@
 #!/bin/sh
 set -eu
 
+repo_root=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
+cd "$repo_root"
+
 echo "Running Terraform tests..."
 
 test_files=$(find . -type f -name '*.tftest.hcl' -not -path '*/.terraform/*' -print)
@@ -17,7 +20,15 @@ module_dirs=$(printf '%s\n' "${mapped_dirs}" | sort -u)
 
 while IFS= read -r module_dir; do
   echo "Testing ${module_dir}..."
-  terraform -chdir="${module_dir}" init -backend=false -input=false </dev/null
+  cp "$repo_root/.buildkite/terraform.lock.hcl" "${module_dir}/.terraform.lock.hcl"
+  # Google-only modules must not retain an unused null provider in a read-only lock.
+  case "${module_dir}" in
+    ./modules/compute|./modules/iam|./modules/networking)
+      sed '/^provider "registry.terraform.io\/hashicorp\/null" {$/,/^}$/d' "${module_dir}/.terraform.lock.hcl" > "${module_dir}/.terraform.lock.hcl.tmp"
+      mv "${module_dir}/.terraform.lock.hcl.tmp" "${module_dir}/.terraform.lock.hcl"
+      ;;
+  esac
+  terraform -chdir="${module_dir}" init -lockfile=readonly -input=false -backend=false </dev/null
   if [ "${module_dir}" = "." ]; then
     terraform test -json -verbose </dev/null | jq -e -s -f tests/metrics_plan.jq
   else

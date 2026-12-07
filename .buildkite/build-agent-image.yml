@@ -1,7 +1,7 @@
 definitions:
   terraform_docker: &terraform_docker
     docker#v5.14.0: &terraform_docker_config
-      image: "hashicorp/terraform:1.13"
+      image: "hashicorp/terraform:1.13@sha256:6bbb82d575aa7bd4f0a2c6e3a0838ab9590426c08a71d7a2783643f01004d356"
       workdir: "/workdir"
       entrypoint: "/bin/sh"
       chown: true
@@ -19,7 +19,7 @@ definitions:
       chown: true
   packer: &packer
     docker#v5.14.0:
-      image: "hashicorp/packer:1.11"
+      image: "hashicorp/packer:1.16.3@sha256:c121d98042d4a720a8028cf077aeb66f22cffaa2db26bcfaf17050ae39d859c0"
       workdir: "/workdir"
       entrypoint: "/bin/sh"
       chown: true
@@ -89,6 +89,12 @@ steps:
         if_changed:
           - "**/*.tf"
           - "**/*.tfvars"
+          - ".buildkite/terraform.lock.hcl"
+          - ".buildkite/scripts/validate"
+          - ".buildkite/scripts/test_terraform"
+          - ".buildkite/scripts/validate_examples"
+          - ".buildkite/pipeline.yml"
+          - ".buildkite/build-agent-image.yml"
         command: .buildkite/scripts/validate
         plugins:
           - *terraform_docker
@@ -103,6 +109,11 @@ steps:
           - "**/*.tftest.hcl"
           - "tests/*.jq"
           - ".buildkite/scripts/test_terraform"
+          - ".buildkite/terraform.lock.hcl"
+          - ".buildkite/scripts/validate"
+          - ".buildkite/scripts/validate_examples"
+          - ".buildkite/pipeline.yml"
+          - ".buildkite/build-agent-image.yml"
         command: apk add --no-cache jq && .buildkite/scripts/test_terraform
         plugins:
           - docker#v5.14.0:
@@ -181,7 +192,14 @@ steps:
     steps:
       - label: ":terraform: Validate Examples"
         key: terraform-validate-examples
-        if_changed: "examples/**"
+        if_changed:
+          - "examples/**"
+          - ".buildkite/terraform.lock.hcl"
+          - ".buildkite/scripts/validate"
+          - ".buildkite/scripts/test_terraform"
+          - ".buildkite/scripts/validate_examples"
+          - ".buildkite/pipeline.yml"
+          - ".buildkite/build-agent-image.yml"
         command: .buildkite/scripts/validate_examples
         plugins:
           - *terraform_docker

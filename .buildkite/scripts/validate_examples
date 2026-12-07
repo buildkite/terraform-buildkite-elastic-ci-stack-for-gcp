@@ -2,6 +2,9 @@
 
 set -euo pipefail
 
+repo_root=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
+cd "$repo_root"
+
 echo "Validating example configurations..."
 
 for example in examples/*/; do
@@ -10,7 +13,15 @@ for example in examples/*/; do
     echo "🔍 Validating $example"
     (
       cd "$example"
-      terraform init -backend=false
+      cp "$repo_root/.buildkite/terraform.lock.hcl" .terraform.lock.hcl
+      # Google-only examples must not retain an unused null provider in a read-only lock.
+      case "$example" in
+        examples/compute/|examples/iam/|examples/networking/)
+          sed '/^provider "registry.terraform.io\/hashicorp\/null" {$/,/^}$/d' .terraform.lock.hcl > .terraform.lock.hcl.tmp
+          mv .terraform.lock.hcl.tmp .terraform.lock.hcl
+          ;;
+      esac
+      terraform init -lockfile=readonly -input=false -backend=false
       terraform validate
     )
     echo "✅ $example is valid"

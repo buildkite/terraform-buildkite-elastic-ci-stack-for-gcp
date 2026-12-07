@@ -7,6 +7,21 @@
   "labels": ["dependencies"],
   "packageRules": [
     {
+      "description": "Freeze HashiCorp artifacts pending incident review",
+      "matchPackageNames": [
+        "hashicorp/terraform",
+        "hashicorp/packer",
+        "hashicorp/google",
+        "hashicorp/null",
+        "hashicorp/googlecompute",
+        "github.com/hashicorp/googlecompute",
+        "googlecompute",
+        "google",
+        "null"
+      ],
+      "enabled": false
+    },
+    {
       "description": "Keep Agent updates within patched v4 releases",
       "matchDepNames": ["buildkite/agent"],
       "allowedVersions": ">=4.7.0 <5"
