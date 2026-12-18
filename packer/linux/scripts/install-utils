@@ -45,6 +45,7 @@ echo "Installing essential utilities..."
 sudo -E apt-get install -yq \
   build-essential \
   git \
+  "linux-image-cloud-${ARCH}" \
   mdadm \
   pigz \
   python3-pip \
