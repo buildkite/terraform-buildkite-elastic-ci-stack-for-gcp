@@ -254,6 +254,10 @@ port:
 # configured, and Docker is fully functional.
 # =============================================================================
 command:
+  # CVE-2026-145930: check the kernel the VM booted, not the latest installed one.
+  dpkg --compare-versions "$(dpkg-query -W -f='${Version}' linux-image-$(uname -r))" ge 6.12.122-1:
+    exit-status: 0
+
   # ---------------------------------------------------------------------------
   # Core CLI tools installed by install-utils
   # ---------------------------------------------------------------------------
