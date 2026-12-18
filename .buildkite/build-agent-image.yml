@@ -1,24 +1,24 @@
 definitions:
   terraform_docker: &terraform_docker
-    docker#v5.14.0: &terraform_docker_config
+    docker#v5.15.0: &terraform_docker_config
       image: "hashicorp/terraform:1.13@sha256:6bbb82d575aa7bd4f0a2c6e3a0838ab9590426c08a71d7a2783643f01004d356"
       workdir: "/workdir"
       entrypoint: "/bin/sh"
       chown: true
   tflint: &tflint
-    docker#v5.14.0:
+    docker#v5.15.0:
       image: "ghcr.io/terraform-linters/tflint:v0.59.1"
       workdir: "/workdir"
       entrypoint: "/bin/sh"
       chown: true
   tfsec: &tfsec
-    docker#v5.14.0:
+    docker#v5.15.0:
       image: "aquasec/tfsec:v1.28"
       workdir: "/workdir"
       entrypoint: "/bin/sh"
       chown: true
   packer: &packer
-    docker#v5.14.0:
+    docker#v5.15.0:
       image: "hashicorp/packer:1.16.3@sha256:c121d98042d4a720a8028cf077aeb66f22cffaa2db26bcfaf17050ae39d859c0"
       workdir: "/workdir"
       entrypoint: "/bin/sh"
@@ -116,7 +116,7 @@ steps:
           - ".buildkite/build-agent-image.yml"
         command: apk add --no-cache jq && .buildkite/scripts/test_terraform
         plugins:
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               <<: *terraform_docker_config
               shell: ["-ec"]
         agents:
@@ -222,7 +222,7 @@ steps:
         gcp-workload-identity-federation#v1.6.0:
           audience: "//iam.googleapis.com/projects/203137002969/locations/global/workloadIdentityPools/buildkite-image-builder-pool/providers/buildkite-image-builder"
           service-account: "gcp-image-builder-ci@buildkite-gcp-stack.iam.gserviceaccount.com"
-      - docker-compose#v5.17.0:
+      - docker-compose#v5.18.0:
           run: packer-builder
           config: .buildkite/docker-compose.yml
           command: [".buildkite/scripts/build-image", "x86-64"]
@@ -244,7 +244,7 @@ steps:
       - terraform-example-checks
     plugins:
       - *gcp_identity_plugin
-      - docker-compose#v5.17.0:
+      - docker-compose#v5.18.0:
           run: packer-builder
           config: .buildkite/docker-compose.yml
           command: [".buildkite/scripts/build-image", "arm64"]
