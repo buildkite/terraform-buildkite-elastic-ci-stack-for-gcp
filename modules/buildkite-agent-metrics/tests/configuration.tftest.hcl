@@ -7,6 +7,24 @@ variables {
   buildkite_agent_token_secret = "projects/test-project/secrets/buildkite-token/versions/latest"
 }
 
+run "matches_scheduler_default_oidc_audience" {
+  command = plan
+
+  override_resource {
+    target          = google_cloudfunctions2_function.metrics_function
+    override_during = plan
+
+    values = {
+      service_config = { uri = "https://metrics-example.a.run.app" }
+    }
+  }
+
+  assert {
+    condition     = google_cloud_scheduler_job.metrics_trigger.http_target[0].oidc_token[0].audience == "https://metrics-example.a.run.app/"
+    error_message = "The OIDC audience must match the target URI normalized by Cloud Scheduler."
+  }
+}
+
 run "preserves_standalone_source_defaults" {
   command = plan
 
