@@ -32,6 +32,20 @@ module "elastic-ci-stack-for-gcp" {
 }
 ```
 
+### Multiple agents per VM
+
+Set `buildkite_spawn` to a positive integer to run more than one agent per VM.
+Concurrent jobs share the VM's resources. To target four jobs per VM when
+autoscaling, set both values in your module:
+
+```hcl
+  buildkite_spawn               = 4
+  autoscaling_jobs_per_instance = 4
+```
+
+Both settings default to `1`. Changing `buildkite_spawn` only affects new or
+[replaced VMs](docs/instance-updates.md#upgrading-an-existing-stack).
+
 ### GPU instances
 
 GPU instances cannot live migrate during host maintenance. Set
@@ -96,6 +110,7 @@ No resources.
 | <a name="input_buildkite_api_endpoint"></a> [buildkite\_api\_endpoint](#input\_buildkite\_api\_endpoint) | Buildkite API endpoint URL. Only change if using a custom endpoint. | `string` | `"https://agent.buildkite.com/v3"` | no |
 | <a name="input_buildkite_organization_slug"></a> [buildkite\_organization\_slug](#input\_buildkite\_organization\_slug) | Buildkite organization slug (from your Buildkite URL: `https://buildkite.com/<org-slug>`). Used for metrics namespacing. | `string` | n/a | yes |
 | <a name="input_buildkite_queue"></a> [buildkite\_queue](#input\_buildkite\_queue) | Buildkite queue name that agents will listen to. Agents in this stack will only pick up jobs targeting this queue. | `string` | `"default"` | no |
+| <a name="input_buildkite_spawn"></a> [buildkite\_spawn](#input\_buildkite\_spawn) | Number of Buildkite agents to run in parallel on each VM. This does not change autoscaling\_jobs\_per\_instance. | `number` | `1` | no |
 | <a name="input_cooldown_period"></a> [cooldown\_period](#input\_cooldown\_period) | Cooldown period in seconds between autoscaling actions to prevent flapping | `number` | `60` | no |
 | <a name="input_enable_autohealing"></a> [enable\_autohealing](#input\_enable\_autohealing) | Enable automatic replacement of unhealthy instances | `bool` | `true` | no |
 | <a name="input_enable_autoscaling"></a> [enable\_autoscaling](#input\_enable\_autoscaling) | Enable autoscaling based on Buildkite job queue metrics. Requires buildkite-agent-metrics Cloud Function to be deployed. | `bool` | `true` | no |

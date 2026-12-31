@@ -105,7 +105,13 @@ run "uses_scale_out_only_autoscaling" {
     buildkite_agent_token         = "test-token"
     enable_autoscaling            = true
     enable_autohealing            = false
+    buildkite_spawn               = 3
     autoscaling_jobs_per_instance = 2
+  }
+
+  assert {
+    condition     = google_compute_instance_template.buildkite_agent.metadata["buildkite-spawn"] == "3"
+    error_message = "Agents per VM must be independent of the autoscaler's jobs per instance."
   }
 
   assert {
