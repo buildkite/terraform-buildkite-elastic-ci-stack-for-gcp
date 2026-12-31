@@ -87,7 +87,6 @@ export BUILDKITE_AGENT_NAME
 export BUILDKITE_QUEUE
 export BUILDKITE_PRIORITY
 export BUILDKITE_TAGS
-export BUILDKITE_SPAWN
 export BUILDKITE_API_ENDPOINT
 export BUILDKITE_GCP_ENABLE_SECRET_MANAGER
 export BUILDKITE_DISCONNECT_AFTER_JOB
@@ -115,10 +114,15 @@ envsubst < /etc/buildkite-agent/templates/buildkite-agent.cfg.template \
   | sudo tee /etc/buildkite-agent/buildkite-agent.cfg > /dev/null
 
 # Keep literal defaults in the image template so older module bootstraps remain
-# compatible with newer images. Apply module-provided settings after rendering.
+# compatible with newer images. Apply instance metadata after rendering.
 sudo sed -i \
-  "s/^disconnect-after-idle-timeout=.*/disconnect-after-idle-timeout=$BUILDKITE_DISCONNECT_AFTER_IDLE_TIMEOUT/" \
+  -e "s/^spawn=.*/spawn=$BUILDKITE_SPAWN/" \
+  -e "s/^disconnect-after-idle-timeout=.*/disconnect-after-idle-timeout=$BUILDKITE_DISCONNECT_AFTER_IDLE_TIMEOUT/" \
   /etc/buildkite-agent/buildkite-agent.cfg
+if ! grep -Fxq "spawn=$BUILDKITE_SPAWN" /etc/buildkite-agent/buildkite-agent.cfg; then
+    echo "ERROR: failed to configure spawn"
+    exit 1
+fi
 if ! grep -Fxq "disconnect-after-idle-timeout=$BUILDKITE_DISCONNECT_AFTER_IDLE_TIMEOUT" \
   /etc/buildkite-agent/buildkite-agent.cfg; then
     echo "ERROR: failed to configure disconnect-after-idle-timeout"

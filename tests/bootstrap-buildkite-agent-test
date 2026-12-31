@@ -128,7 +128,7 @@ EOF
 }
 
 TEST_SPAWN=3 run_case configured 123
-grep -Fxq 'spawn="3"' "${TEST_ROOT}/configured/etc/buildkite-agent.cfg" || fail "configured spawn was not rendered"
+grep -Fxq 'spawn=3' "${TEST_ROOT}/configured/etc/buildkite-agent.cfg" || fail "configured spawn was not rendered"
 grep -Fxq 'name="test-agent-%spawn"' "${TEST_ROOT}/configured/etc/buildkite-agent.cfg" || fail "workers need distinct checkout names"
 (
   BUILDKITE_AGENT_NAME=test-agent-2
@@ -144,7 +144,7 @@ if grep -Fq 'test-token' "${TEST_ROOT}/configured/etc/env"; then
 fi
 
 run_case disabled 0
-grep -Fxq 'spawn="1"' "${TEST_ROOT}/disabled/etc/buildkite-agent.cfg" || fail "missing spawn metadata did not default to one agent"
+grep -Fxq 'spawn=1' "${TEST_ROOT}/disabled/etc/buildkite-agent.cfg" || fail "missing spawn metadata did not default to one agent"
 grep -Fxq 'name="test-agent"' "${TEST_ROOT}/disabled/etc/buildkite-agent.cfg" || fail "single-agent name changed"
 grep -Fxq 'disconnect-after-idle-timeout=0' "${TEST_ROOT}/disabled/etc/buildkite-agent.cfg" || fail "zero timeout was not rendered"
 

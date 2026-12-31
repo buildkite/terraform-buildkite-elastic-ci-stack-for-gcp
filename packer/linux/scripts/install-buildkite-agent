@@ -45,9 +45,7 @@ sudo mkdir -p /var/lib/buildkite-agent/plugins
 
 # Install configuration templates to persistent location
 echo "Installing configuration templates..."
-# Older bootstraps don't export BUILDKITE_SPAWN. New modules install their own template.
-BUILDKITE_SPAWN=1 envsubst "\$BUILDKITE_SPAWN" < /tmp/templates/config/buildkite-agent.cfg.template \
-  | sudo tee /etc/buildkite-agent/templates/buildkite-agent.cfg.template > /dev/null
+sudo cp /tmp/templates/config/buildkite-agent.cfg.template /etc/buildkite-agent/templates/
 sudo cp /tmp/templates/config/buildkite-agent-env.template /etc/buildkite-agent/templates/
 
 # Install bootstrap script
