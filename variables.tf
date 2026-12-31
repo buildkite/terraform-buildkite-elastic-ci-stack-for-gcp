@@ -78,19 +78,19 @@ variable "buildkite_agent_tags" {
   default     = ""
 }
 
-variable "buildkite_spawn" {
-  description = "Number of Buildkite agents to run in parallel on each VM. This does not change autoscaling_jobs_per_instance."
+variable "agents_per_instance" {
+  description = "Number of Buildkite agents to run in parallel on each VM. Must be a positive integer."
   type        = number
   default     = 1
 
   validation {
-    condition     = var.buildkite_spawn >= 1 && floor(var.buildkite_spawn) == var.buildkite_spawn
-    error_message = "buildkite_spawn must be a positive integer."
+    condition     = var.agents_per_instance >= 1 && floor(var.agents_per_instance) == var.agents_per_instance
+    error_message = "agents_per_instance must be a positive integer."
   }
 }
 
 variable "agent_idle_timeout" {
-  description = "Seconds an autoscaled agent must remain idle before disconnecting and removing its VM from the managed instance group. Set to 0 to disable idle-based scale-in; because the native autoscaler is scale-out-only, capacity will then remain at its high-water mark. Ignored when autoscaling is disabled."
+  description = "Seconds all agents on a VM must remain idle before the VM leaves the managed instance group. Set to 0 to disable idle-based scale-in; because the native autoscaler is scale-out-only, capacity will then remain at its high-water mark. Ignored when autoscaling is disabled."
   type        = number
   default     = 600
 
@@ -212,12 +212,12 @@ variable "cooldown_period" {
 }
 
 variable "autoscaling_jobs_per_instance" {
-  description = "Number of unfinished Buildkite jobs assigned to each instance for autoscaling. Lower values provide more parallelism at higher cost."
+  description = "Number of unfinished Buildkite jobs to target per VM when scaling out. Defaults to agents_per_instance."
   type        = number
-  default     = 1
+  default     = null
 
   validation {
-    condition     = var.autoscaling_jobs_per_instance >= 1
+    condition     = var.autoscaling_jobs_per_instance == null ? true : var.autoscaling_jobs_per_instance >= 1
     error_message = "Jobs per instance must be at least 1."
   }
 }

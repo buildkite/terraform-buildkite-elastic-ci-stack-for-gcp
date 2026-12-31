@@ -43,6 +43,7 @@ module "compute" {
   buildkite_agent_token_secret = var.buildkite_agent_token_secret
   buildkite_queue              = var.buildkite_queue
   buildkite_agent_tags         = var.buildkite_agent_tags
+  agents_per_instance          = var.agents_per_instance
   buildkite_api_endpoint       = var.buildkite_api_endpoint
   agent_idle_timeout           = var.agent_idle_timeout
 

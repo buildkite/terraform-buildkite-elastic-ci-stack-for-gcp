@@ -112,8 +112,14 @@ variable "buildkite_api_endpoint" {
   default     = "https://agent.buildkite.com/v3"
 }
 
+variable "agents_per_instance" {
+  description = "Number of Buildkite agents to run in parallel on each VM. Must be a positive integer."
+  type        = number
+  default     = 1
+}
+
 variable "agent_idle_timeout" {
-  description = "Seconds an autoscaled agent must remain idle before disconnecting and removing its VM from the managed instance group. Set to 0 to disable idle-based scale-in; because the native autoscaler is scale-out-only, capacity will then remain at its high-water mark. Ignored when autoscaling is disabled."
+  description = "Seconds all agents on a VM must remain idle before the VM leaves the managed instance group. Set to 0 to disable idle-based scale-in; because the native autoscaler is scale-out-only, capacity will then remain at its high-water mark. Ignored when autoscaling is disabled."
   type        = number
   default     = 600
 
@@ -143,9 +149,9 @@ variable "cooldown_period" {
 }
 
 variable "autoscaling_jobs_per_instance" {
-  description = "Number of unfinished Buildkite jobs assigned to each instance for autoscaling"
+  description = "Number of unfinished Buildkite jobs to target per VM when scaling out. Defaults to agents_per_instance."
   type        = number
-  default     = 1
+  default     = null
 }
 
 variable "enable_autoscaling" {

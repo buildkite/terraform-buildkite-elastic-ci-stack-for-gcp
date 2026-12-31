@@ -49,6 +49,11 @@ if ! [[ "$BUILDKITE_SPAWN" =~ ^[1-9][0-9]*$ ]]; then
     exit 1
 fi
 
+# The agent uses its name to choose the checkout directory for each pipeline.
+if [[ "$BUILDKITE_SPAWN" != "1" && "$BUILDKITE_AGENT_NAME" != *%spawn* ]]; then
+    BUILDKITE_AGENT_NAME+="-%spawn"
+fi
+
 if ! [[ "$BUILDKITE_DISCONNECT_AFTER_IDLE_TIMEOUT" =~ ^[0-9]+$ ]]; then
     echo "ERROR: buildkite-disconnect-after-idle-timeout metadata must be a non-negative integer"
     exit 1

@@ -35,8 +35,9 @@ Do not replace members until dispatch is paused and jobs have drained.
 ## Job-safe scale-in
 
 The native GCP autoscaler assigns the queue's unfinished jobs across instances
-and only scales out. When an agent has been idle for
-`agent_idle_timeout` seconds (600 by default), it disconnects, and a systemd
+and only scales out. It targets one unfinished job per agent unless you set
+`autoscaling_jobs_per_instance`. When all agents on a VM have been idle for
+`agent_idle_timeout` seconds (600 by default), they disconnect, and a systemd
 lifecycle hook removes that VM from the regional managed instance group and
 decrements the group's target size.
 Set `agent_idle_timeout = 0` to disable idle agent scale-in.
