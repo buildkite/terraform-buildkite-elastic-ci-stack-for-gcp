@@ -61,6 +61,7 @@ resource "google_compute_instance_template" "buildkite_agent" {
     buildkite-token-secret                  = var.buildkite_agent_token_secret
     buildkite-queue                         = var.buildkite_queue
     buildkite-tags                          = var.buildkite_agent_tags
+    buildkite-spawn                         = tostring(var.agents_per_instance)
     buildkite-api-endpoint                  = var.buildkite_api_endpoint
     buildkite-disconnect-after-idle-timeout = tostring(var.enable_autoscaling ? var.agent_idle_timeout : 0)
     buildkite-stack-version                 = local.stack_version
@@ -162,7 +163,7 @@ resource "google_compute_region_autoscaler" "buildkite_agents" {
 
     # UnfinishedJobsCount is a per-group amount of work: Scheduled + Running +
     # Waiting jobs. Assigning that work per instance makes the autoscaler target
-    # ceil(UnfinishedJobsCount / autoscaling_jobs_per_instance) instances and
+    # ceil(UnfinishedJobsCount / jobs per VM) instances and
     # supports scaling out from zero.
     #
     # Keep the stabilization period near zero: the window retains the peak
@@ -176,7 +177,7 @@ resource "google_compute_region_autoscaler" "buildkite_agents" {
     # because GCP custom metrics do not allow hyphens in metric type paths.
     metric {
       name                       = "custom.googleapis.com/buildkite/${local.metrics_org_slug}/UnfinishedJobsCount"
-      single_instance_assignment = var.autoscaling_jobs_per_instance
+      single_instance_assignment = coalesce(var.autoscaling_jobs_per_instance, var.agents_per_instance)
       filter                     = "resource.type = \"global\" AND metric.label.Queue = \"${var.buildkite_queue}\""
     }
 

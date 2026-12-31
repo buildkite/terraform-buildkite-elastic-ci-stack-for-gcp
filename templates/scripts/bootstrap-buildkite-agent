@@ -37,11 +37,22 @@ BUILDKITE_AGENT_NAME=$(get_metadata "buildkite-agent-name" "$(hostname)")
 BUILDKITE_QUEUE=$(get_metadata "buildkite-queue" "default")
 BUILDKITE_PRIORITY=$(get_metadata "buildkite-priority" "1")
 BUILDKITE_TAGS=$(get_metadata "buildkite-tags" "")
+BUILDKITE_SPAWN=$(get_metadata "buildkite-spawn" "1")
 BUILDKITE_STACK_VERSION=$(get_metadata "buildkite-stack-version" "")
 BUILDKITE_API_ENDPOINT=$(get_metadata "buildkite-api-endpoint" "")
 BUILDKITE_GCP_ENABLE_SECRET_MANAGER=$(get_metadata "buildkite-enable-secret-manager" "true")
 BUILDKITE_DISCONNECT_AFTER_JOB=$(get_metadata "buildkite-disconnect-after-job" "false")
 BUILDKITE_DISCONNECT_AFTER_IDLE_TIMEOUT=$(get_metadata "buildkite-disconnect-after-idle-timeout" "0")
+
+if ! [[ "$BUILDKITE_SPAWN" =~ ^[1-9][0-9]*$ ]]; then
+    echo "ERROR: buildkite-spawn metadata must be a positive integer"
+    exit 1
+fi
+
+# The agent uses its name to choose the checkout directory for each pipeline.
+if [[ "$BUILDKITE_SPAWN" != "1" && "$BUILDKITE_AGENT_NAME" != *%spawn* ]]; then
+    BUILDKITE_AGENT_NAME+="-%spawn"
+fi
 
 if ! [[ "$BUILDKITE_DISCONNECT_AFTER_IDLE_TIMEOUT" =~ ^[0-9]+$ ]]; then
     echo "ERROR: buildkite-disconnect-after-idle-timeout metadata must be a non-negative integer"
@@ -89,6 +100,7 @@ echo "  Name: $BUILDKITE_AGENT_NAME"
 echo "  Queue: $BUILDKITE_QUEUE"
 echo "  Priority: $BUILDKITE_PRIORITY"
 echo "  Tags: $BUILDKITE_TAGS"
+echo "  Agents per VM: $BUILDKITE_SPAWN"
 echo "  API Endpoint: ${BUILDKITE_API_ENDPOINT:-default}"
 echo "  Disconnect after idle: ${BUILDKITE_DISCONNECT_AFTER_IDLE_TIMEOUT}s"
 echo "  GCP Project: $PROJECT_ID"
@@ -102,10 +114,15 @@ envsubst < /etc/buildkite-agent/templates/buildkite-agent.cfg.template \
   | sudo tee /etc/buildkite-agent/buildkite-agent.cfg > /dev/null
 
 # Keep literal defaults in the image template so older module bootstraps remain
-# compatible with newer images. Apply module-provided settings after rendering.
+# compatible with newer images. Apply instance metadata after rendering.
 sudo sed -i \
-  "s/^disconnect-after-idle-timeout=.*/disconnect-after-idle-timeout=$BUILDKITE_DISCONNECT_AFTER_IDLE_TIMEOUT/" \
+  -e "s/^spawn=.*/spawn=$BUILDKITE_SPAWN/" \
+  -e "s/^disconnect-after-idle-timeout=.*/disconnect-after-idle-timeout=$BUILDKITE_DISCONNECT_AFTER_IDLE_TIMEOUT/" \
   /etc/buildkite-agent/buildkite-agent.cfg
+if ! grep -Fxq "spawn=$BUILDKITE_SPAWN" /etc/buildkite-agent/buildkite-agent.cfg; then
+    echo "ERROR: failed to configure spawn"
+    exit 1
+fi
 if ! grep -Fxq "disconnect-after-idle-timeout=$BUILDKITE_DISCONNECT_AFTER_IDLE_TIMEOUT" \
   /etc/buildkite-agent/buildkite-agent.cfg; then
     echo "ERROR: failed to configure disconnect-after-idle-timeout"

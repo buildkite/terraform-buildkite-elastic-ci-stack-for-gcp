@@ -105,7 +105,13 @@ run "uses_scale_out_only_autoscaling" {
     buildkite_agent_token         = "test-token"
     enable_autoscaling            = true
     enable_autohealing            = false
+    agents_per_instance           = 3
     autoscaling_jobs_per_instance = 2
+  }
+
+  assert {
+    condition     = google_compute_instance_template.buildkite_agent.metadata["buildkite-spawn"] == "3"
+    error_message = "Agents per VM must be independent of the autoscaler's jobs per instance."
   }
 
   assert {
@@ -144,7 +150,7 @@ run "uses_scale_out_only_autoscaling" {
   }
 }
 
-run "uses_default_agent_idle_timeout" {
+run "uses_default_scaling_and_idle_timeout" {
   command = plan
 
   variables {
@@ -157,6 +163,12 @@ run "uses_default_agent_idle_timeout" {
     buildkite_agent_token       = "test-token"
     enable_autoscaling          = true
     enable_autohealing          = false
+    agents_per_instance         = 4
+  }
+
+  assert {
+    condition     = google_compute_region_autoscaler.buildkite_agents[0].autoscaling_policy[0].metric[0].single_instance_assignment == 4
+    error_message = "The autoscaler must default to one unfinished job per agent."
   }
 
   assert {

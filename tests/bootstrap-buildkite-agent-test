@@ -38,6 +38,10 @@ case "${*: -1}" in
   */instance/attributes/buildkite-queue) printf '%s' default ;;
   */instance/attributes/buildkite-priority) printf '%s' 1 ;;
   */instance/attributes/buildkite-tags) ;;
+  */instance/attributes/buildkite-spawn)
+    [[ -n "${TEST_SPAWN:-}" ]] || exit 22
+    printf '%s' "${TEST_SPAWN}"
+    ;;
   */instance/attributes/buildkite-api-endpoint) ;;
   */instance/attributes/buildkite-enable-secret-manager) printf '%s' false ;;
   */instance/attributes/buildkite-disconnect-after-job) printf '%s' false ;;
@@ -123,7 +127,15 @@ EOF
   }
 }
 
-run_case configured 123
+TEST_SPAWN=3 run_case configured 123
+grep -Fxq 'spawn=3' "${TEST_ROOT}/configured/etc/buildkite-agent.cfg" || fail "configured spawn was not rendered"
+grep -Fxq 'name="test-agent-%spawn"' "${TEST_ROOT}/configured/etc/buildkite-agent.cfg" || fail "workers need distinct checkout names"
+(
+  BUILDKITE_AGENT_NAME=test-agent-2
+  # shellcheck source=/dev/null
+  source "${TEST_ROOT}/configured/etc/env"
+  [[ "$BUILDKITE_AGENT_NAME" == test-agent-2 ]] || fail "job environment overwrote the worker name"
+)
 grep -Fxq 'disconnect-after-idle-timeout=123' "${TEST_ROOT}/configured/etc/buildkite-agent.cfg" || fail "configured timeout was not rendered"
 # The agent reads its token from the config; jobs load the env file.
 grep -Fxq 'token="test-token"' "${TEST_ROOT}/configured/etc/buildkite-agent.cfg" || fail "agent token was not rendered into the config"
@@ -132,7 +144,12 @@ if grep -Fq 'test-token' "${TEST_ROOT}/configured/etc/env"; then
 fi
 
 run_case disabled 0
+grep -Fxq 'spawn=1' "${TEST_ROOT}/disabled/etc/buildkite-agent.cfg" || fail "missing spawn metadata did not default to one agent"
+grep -Fxq 'name="test-agent"' "${TEST_ROOT}/disabled/etc/buildkite-agent.cfg" || fail "single-agent name changed"
 grep -Fxq 'disconnect-after-idle-timeout=0' "${TEST_ROOT}/disabled/etc/buildkite-agent.cfg" || fail "zero timeout was not rendered"
+
+TEST_SPAWN=0 run_case invalid-spawn 123 1
+grep -Fq "buildkite-spawn metadata must be a positive integer" "${TEST_ROOT}/invalid-spawn/output" || fail "invalid spawn was not rejected"
 
 run_case invalid invalid 1
 grep -Fq "must be a non-negative integer" "${TEST_ROOT}/invalid/output" || fail "invalid timeout was not rejected"

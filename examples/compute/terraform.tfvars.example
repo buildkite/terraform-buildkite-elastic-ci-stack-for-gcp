@@ -32,13 +32,14 @@ buildkite_agent_token_secret = "buildkite-agent-token"
 buildkite_queue        = "default"
 buildkite_agent_tags   = "os=linux,environment=production"
 buildkite_api_endpoint = "https://agent.buildkite.com/v3"
+agents_per_instance    = 1
 agent_idle_timeout     = 600 # Set to 0 to keep capacity at its high-water mark
 
 # Autoscaling Configuration
 min_size                      = 0
 max_size                      = 10
 cooldown_period               = 60
-autoscaling_jobs_per_instance = 1
+# autoscaling_jobs_per_instance = 2  # Override the default of agents_per_instance
 enable_autoscaling            = false  # Set to true after deploying buildkite-agent-metrics
 
 # Health Check Configuration

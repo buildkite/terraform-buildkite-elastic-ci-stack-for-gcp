@@ -32,6 +32,22 @@ module "elastic-ci-stack-for-gcp" {
 }
 ```
 
+### Multiple agents per VM
+
+To run four agents per VM and target four unfinished jobs per VM when scaling
+out, set this in your module:
+
+```hcl
+  agents_per_instance = 4
+```
+
+The default is one agent per VM. With multiple agents, each worker gets a
+numbered name and a separate checkout directory. Jobs share the VM's resources.
+Set `autoscaling_jobs_per_instance` to override the scaling target.
+
+The autoscaler uses the new target on apply. Existing VMs keep their old agent
+count until you [replace them](docs/instance-updates.md#upgrading-an-existing-stack).
+
 ### GPU instances
 
 GPU instances cannot live migrate during host maintenance. Set
@@ -87,9 +103,10 @@ No resources.
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_agent_custom_role_id"></a> [agent\_custom\_role\_id](#input\_agent\_custom\_role\_id) | ID for the custom IAM role for agent instance management. Defaults to '{stack\_name}AgentInstanceMgmt' if not specified. | `string` | `null` | no |
-| <a name="input_agent_idle_timeout"></a> [agent\_idle\_timeout](#input\_agent\_idle\_timeout) | Seconds an autoscaled agent must remain idle before disconnecting and removing its VM from the managed instance group. Set to 0 to disable idle-based scale-in; because the native autoscaler is scale-out-only, capacity will then remain at its high-water mark. Ignored when autoscaling is disabled. | `number` | `600` | no |
+| <a name="input_agent_idle_timeout"></a> [agent\_idle\_timeout](#input\_agent\_idle\_timeout) | Seconds all agents on a VM must remain idle before the VM leaves the managed instance group. Set to 0 to disable idle-based scale-in; because the native autoscaler is scale-out-only, capacity will then remain at its high-water mark. Ignored when autoscaling is disabled. | `number` | `600` | no |
 | <a name="input_agent_service_account_id"></a> [agent\_service\_account\_id](#input\_agent\_service\_account\_id) | ID for the Buildkite agent service account. Defaults to '{stack\_name}-agent' if not specified. | `string` | `null` | no |
-| <a name="input_autoscaling_jobs_per_instance"></a> [autoscaling\_jobs\_per\_instance](#input\_autoscaling\_jobs\_per\_instance) | Number of unfinished Buildkite jobs assigned to each instance for autoscaling. Lower values provide more parallelism at higher cost. | `number` | `1` | no |
+| <a name="input_agents_per_instance"></a> [agents\_per\_instance](#input\_agents\_per\_instance) | Number of Buildkite agents to run in parallel on each VM. Must be a positive integer. | `number` | `1` | no |
+| <a name="input_autoscaling_jobs_per_instance"></a> [autoscaling\_jobs\_per\_instance](#input\_autoscaling\_jobs\_per\_instance) | Number of unfinished Buildkite jobs to target per VM when scaling out. Defaults to agents\_per\_instance. | `number` | `null` | no |
 | <a name="input_buildkite_agent_tags"></a> [buildkite\_agent\_tags](#input\_buildkite\_agent\_tags) | Additional tags for Buildkite agents (comma-separated key=value pairs, e.g., 'docker=true,os=linux'). Use these to target specific agents in pipeline steps. | `string` | `""` | no |
 | <a name="input_buildkite_agent_token"></a> [buildkite\_agent\_token](#input\_buildkite\_agent\_token) | Buildkite agent registration token from your Buildkite organization. Get this from: Buildkite Dashboard → Agents → Reveal Agent Token. Leave empty if using buildkite\_agent\_token\_secret. | `string` | `""` | no |
 | <a name="input_buildkite_agent_token_secret"></a> [buildkite\_agent\_token\_secret](#input\_buildkite\_agent\_token\_secret) | Alternative to buildkite\_agent\_token: GCP Secret Manager secret name containing the Buildkite agent token (e.g., 'projects/PROJECT\_ID/secrets/buildkite-agent-token/versions/latest'). Recommended for production. | `string` | `""` | no |
